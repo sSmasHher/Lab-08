@@ -13,9 +13,9 @@
 using namespace std;
 
 void readPrices(string fileName, int& priceSum, int& priceCount) {
-  int minPrice = 1;
-  int maxPrice = 10000;
-  int maxCount = 100;
+  const int minPrice = 1;
+  const int maxPrice = 10000;
+  const int maxCount = 100;
   string priceLine;
   string errorPrefix;
   int price;
