@@ -1,73 +1,67 @@
-﻿/***************************
- * Автор: Полудинцев Никита *
- * Вариант: 23              *
- * Лабораторная номер 8     *
- ***************************/
+﻿/*************************************
+* Автор:   Полудинцев Никита         *
+* Задание: Исключения                *
+* Вариант: 23                        *
+*************************************/
 
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <stdexcept>
+#include <cstddef>
 
 using namespace std;
 
-void readPrices(string fileName, int& sum, int& count) {
-  string line;
+void readPrices(string fileName, int& priceSum, int& priceCount) {
+  int minPrice = 1;
+  int maxPrice = 10000;
+  int maxCount = 100;
+  string priceLine;
+  string errorPrefix;
   int price;
-  size_t position;
+  size_t parsedLength;
+  ifstream file;
 
-  const int minPrice = 1;
-  const int maxPrice = 10000;
-  const int maxCount = 100;
+  file.open(fileName);
 
-  // Открываем файл.
-  ifstream file(fileName);
-
-  // Если файл не открылся, создаём исключение.
   if (!file.is_open()) {
     throw runtime_error("File not found");
   }
 
-  // Читаем файл построчно.
-  while (getline(file, line)) {
-    count++;
+  while (getline(file, priceLine)) {
+    ++priceCount;
+    errorPrefix = "Line " + to_string(priceCount) + ": ";
+
+    if (priceCount > maxCount) {
+      throw runtime_error(errorPrefix + "Too many prices");
+    }
 
     try {
-      // Преобразуем строку в целое число.
-      price = stoi(line, &position);
-
-      // Проверяем, вся ли строка была числом.
-      if (position != line.size()) {
-        throw runtime_error("Invalid number");
-      }
-
-      // Проверяем допустимую цену.
-      if (price < minPrice || price > maxPrice) {
-        throw runtime_error("Invalid price");
-      }
-
-      // Проверяем количество цен.
-      if (count > maxCount) {
-        throw runtime_error("Too many prices");
-      }
-
-      // Прибавляем цену к общей сумме.
-      sum = sum + price;
-
-    } catch (const exception& error) {
-      // Сообщаем номер строки, в которой произошла ошибка.
-      throw runtime_error("Line " + to_string(count)
-        + ": " + error.what());
+      price = stoi(priceLine, &parsedLength);
+    } catch (const invalid_argument&) {
+      throw runtime_error(errorPrefix + "Invalid number");
+    } catch (const out_of_range&) {
+      throw runtime_error(errorPrefix + "Invalid price");
     }
+
+    // stoi can read a numeric prefix without consuming the entire string.
+    if (parsedLength != priceLine.size()) {
+      throw runtime_error(errorPrefix + "Invalid number");
+    }
+
+    if (price < minPrice || price > maxPrice) {
+      throw runtime_error(errorPrefix + "Invalid price");
+    }
+
+    priceSum = priceSum + price;
   }
 
-  // Проверяем, не произошла ли ошибка чтения.
+  // getline also stops if reading fails before the end of the file.
   if (file.bad() || !file.eof()) {
     throw runtime_error("Reading error");
   }
 
-  // Проверяем, не оказался ли файл пустым.
-  if (count == 0) {
+  if (priceCount == 0) {
     throw runtime_error("Empty file");
   }
 
@@ -76,26 +70,21 @@ void readPrices(string fileName, int& sum, int& count) {
 
 int main() {
   string fileName;
-  int sum = 0;
-  int count = 0;
+  int priceSum = 0;
+  int priceCount = 0;
   double average;
 
   cout << "Enter file name: ";
   getline(cin, fileName);
 
   try {
-    // Читаем цены из файла.
-    readPrices(fileName, sum, count);
+    readPrices(fileName, priceSum, priceCount);
+    average = priceSum * 1.0 / priceCount;
 
-    // Вычисляем среднюю цену.
-    average = sum * 1.0 / count;
-
-    cout << "Sum: " << sum << endl;
-    cout << "Average: " << average << endl;
-
+    cout << "Sum: " << priceSum
+      << "\nAverage: " << average;
   } catch (const exception& error) {
-    // Выводим сообщение об ошибке.
-    cout << error.what() << endl;
+    cout << error.what();
     return 1;
   }
 
