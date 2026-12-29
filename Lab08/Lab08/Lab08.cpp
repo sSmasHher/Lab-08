@@ -41,14 +41,18 @@ void readPrices(string fileName, int& sum, int& count) {
                 throw runtime_error("Invalid number");
             }
 
-            // 1. Проверить, входит ли цена
-            // в диапазон от minPrice до maxPrice.
+            // Проверяем допустимую цену.
+            if (price < minPrice || price > maxPrice) {
+                throw runtime_error("Invalid price");
+            }
 
-            // 2. Проверить, не превышает ли count
-            // максимальное количество цен maxCount.
+            // Проверяем количество цен.
+            if (count > maxCount) {
+                throw runtime_error("Too many prices");
+            }
 
-            // 3. Прибавить текущую цену price
-            // к общей сумме sum.
+            // Прибавляем цену к общей сумме.
+            sum = sum + price;
 
         }
         catch (const exception& error) {
