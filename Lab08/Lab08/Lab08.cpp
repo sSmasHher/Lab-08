@@ -7,28 +7,95 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <stdexcept>
 
 using namespace std;
 
+void readPrices(string fileName, int& sum, int& count) {
+    string line;
+    int price;
+    size_t position;
+
+    const int minPrice = 1;
+    const int maxPrice = 10000;
+    const int maxCount = 100;
+
+    // Открываем файл.
+    ifstream file(fileName);
+
+    // Если файл не открылся, создаём исключение.
+    if (!file.is_open()) {
+        throw runtime_error("File not found");
+    }
+
+    // Читаем файл построчно.
+    while (getline(file, line)) {
+        count++;
+
+        try {
+            // Преобразуем строку в целое число.
+            price = stoi(line, &position);
+
+            // Проверяем, вся ли строка была числом.
+            if (position != line.size()) {
+                throw runtime_error("Invalid number");
+            }
+
+            // 1. Проверить, входит ли цена
+            // в диапазон от minPrice до maxPrice.
+
+            // 2. Проверить, не превышает ли count
+            // максимальное количество цен maxCount.
+
+            // 3. Прибавить текущую цену price
+            // к общей сумме sum.
+
+        }
+        catch (const exception& error) {
+            // Сообщаем номер строки, в которой произошла ошибка.
+            throw runtime_error("Line " + to_string(count)
+                + ": " + error.what());
+        }
+    }
+
+    // Проверяем, не произошла ли ошибка чтения.
+    if (file.bad() || !file.eof()) {
+        throw runtime_error("Reading error");
+    }
+
+    // Проверяем, не оказался ли файл пустым.
+    if (count == 0) {
+        throw runtime_error("Empty file");
+    }
+
+    file.close();
+}
+
 int main() {
     string fileName;
+    int sum = 0;
+    int count = 0;
+    double average;
 
-    // Вводим название файла.
     cout << "Enter file name: ";
     getline(cin, fileName);
 
-    // Открываем файл для чтения.
-    ifstream file(fileName);
+    try {
+        // Читаем цены из файла.
+        readPrices(fileName, sum, count);
 
-    // Проверяем, удалось ли открыть файл.
-    if (!file.is_open()) {
-        cout << "File not found" << endl;
+        // Вычисляем среднюю цену.
+        average = sum * 1.0 / count;
+
+        cout << "Sum: " << sum << endl;
+        cout << "Average: " << average << endl;
+
+    }
+    catch (const exception& error) {
+        // Выводим сообщение об ошибке.
+        cout << error.what() << endl;
         return 1;
     }
-
-    cout << "File opened" << endl;
-
-    file.close();
 
     return 0;
 }
