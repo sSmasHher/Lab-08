@@ -1,0 +1,51 @@
+﻿=== correct.txt ===
+Enter file name: Sum: 600
+Average: 200
+Exit code: 0
+
+=== limits.txt ===
+Enter file name: Sum: 10001
+Average: 5000.5
+Exit code: 0
+
+=== empty.txt ===
+Enter file name: Empty file
+Exit code: 1
+
+=== negative.txt ===
+Enter file name: Line 1: Invalid price
+Exit code: 1
+
+=== zero.txt ===
+Enter file name: Line 1: Invalid price
+Exit code: 1
+
+=== large.txt ===
+Enter file name: Line 1: Invalid price
+Exit code: 1
+
+=== letters.txt ===
+Enter file name: Line 1: invalid stoi argument
+Exit code: 1
+
+=== incorrect.txt ===
+Enter file name: Line 1: Invalid number
+Exit code: 1
+
+=== many.txt ===
+Enter file name: Line 101: Too many prices
+Exit code: 1
+
+=== blankline.txt ===
+Enter file name: Line 2: invalid stoi argument
+Exit code: 1
+
+=== maxcount.txt ===
+Enter file name: Sum: 1000000
+Average: 10000
+Exit code: 0
+
+=== missing-file-do-not-create.txt ===
+Enter file name: File not found
+Exit code: 1
+
